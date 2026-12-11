@@ -137,7 +137,7 @@ All numbers come from GitHub Actions runs on `ubuntu-latest` (a private reposito
 
 **Suite size:** 100 tests: 50 API, 33 UI (run in Chromium and Firefox), 17 for the plugin. The UI suite covers login, registration, open-redirect protection, search, filters, sorting, product pages, cart changes, promo codes, checkout, a stock race, double-click safety, order history, access to other users' orders, and basic accessibility.
 
-**Stability:** on the final commit, the UI suite ran 18 times (15 in Chromium, 3 in Firefox) and the API suite 3 times. Every test passed first time in every run: 0 flaky, 0 retries.
+**Stability:** in three CI runs of the final code, the UI suite ran 18 times (15 in Chromium, 3 in Firefox) and the API suite 3 times. Every test passed first time in every run: 0 flaky, 0 retries.
 
 **Speed:**
 

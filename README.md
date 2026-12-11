@@ -19,7 +19,7 @@ It tests ShopLite, a small online shop included in this repository, through its 
 - **FlakeHunter plugin:** records every retry, marks tests that both failed and passed as flaky, fails the build past a flaky budget, and keeps a history across CI runs with quarantine candidates.
 - **A flaky-test demo** that proves it: a test with a fixed sleep failed 44 of 95 attempts over three CI runs and broke the build each time despite retries, while the same check with an auto-waiting assertion passed 60 of 60.
 
-| Final commit, GitHub Actions | Result |
+| Final code, three GitHub Actions runs | Result |
 |---|---|
 | UI suite runs (Chromium and Firefox) | 18, every test passed first time |
 | Flaky tests / retries needed | 0 / 0 |
