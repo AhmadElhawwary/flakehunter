@@ -113,7 +113,15 @@ It does not quarantine tests automatically. Skipping a test because it is flaky 
 
 The CI job sets `CHAOS_MAX_DELAY_MS=600`, runs each test 20 times with 2 retries, and then runs `python -m flakehunter.report check`, which passes only if the naive test was caught and the fixed one stayed stable.
 
-MEASURED_DEMO
+Results from three CI runs of the demo (20 runs of each test per CI run, up to 2 retries each):
+
+| CI run | Naive sleep: failed attempts | Naive sleep: still red after 2 retries | Auto-wait: failed attempts |
+|---|---|---|---|
+| 1 | 9 of 27 | 2 of 20 | 0 of 20 |
+| 2 | 12 of 30 | 2 of 20 | 0 of 20 |
+| 3 | 23 of 38 | 5 of 20 | 0 of 20 |
+
+Two things stand out. Retries did not save the naive test: it still broke the build in every CI run. And the same check written with an auto-retrying assertion never failed once in 60 runs.
 
 The lesson: the fix for this kind of flakiness is to wait for a condition, not to add retries or a longer sleep. A longer sleep makes every run slower and still fails on a slow day.
 
@@ -127,7 +135,28 @@ The lesson: the fix for this kind of flakiness is to wait for a condition, not t
 
 All numbers come from GitHub Actions runs on `ubuntu-latest` (a private repository runner with 2 CPU cores).
 
-MEASURED_TABLE
+**Suite size:** 100 tests: 50 API, 33 UI (run in Chromium and Firefox), 17 for the plugin. The UI suite covers login, registration, open-redirect protection, search, filters, sorting, product pages, cart changes, promo codes, checkout, a stock race, double-click safety, order history, access to other users' orders, and basic accessibility.
+
+**Stability:** on the final commit, the UI suite ran 18 times (15 in Chromium, 3 in Firefox) and the API suite 3 times. Every test passed first time in every run: 0 flaky, 0 retries.
+
+**Speed:**
+
+| Run | Time |
+|---|---|
+| 67 API and plugin tests, parallel | 2.6 to 3.7 s |
+| 33 UI tests, Chromium, serial | 7.5 to 9.2 s |
+| 33 UI tests, Firefox, parallel with retries and failure tracing | 26.6 to 39.3 s |
+
+**Parallel runs did not help on this machine**, and that is worth knowing. Three timing runs of the 33 UI tests in Chromium:
+
+| Workers | Tracing | Time (3 runs) |
+|---|---|---|
+| 1 (serial) | off | 7.5, 9.2, 8.2 s |
+| 2 | off | 7.6, 7.8, 9.0 s |
+| 4 | off | 9.0, 9.7, 10.3 s |
+| 2 | on, for every test | 12.5, 15.0, 12.8 s |
+
+Each xdist worker starts its own Python process and browser, and the runner has 2 CPU cores, so with a 9 second suite the start-up cost eats the gain, and 4 workers are slower than 2. Parallel runs start to pay off when the suite takes minutes, or on a bigger runner. Recording a trace for every test costs about 50% more time, which is why traces are kept only for failures.
 
 ## 8. CI pipeline
 
