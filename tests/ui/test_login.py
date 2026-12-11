@@ -1,4 +1,5 @@
 import re
+from urllib.parse import urlparse
 
 import pytest
 from playwright.sync_api import expect
@@ -10,8 +11,7 @@ from framework.pages import CatalogPage, LoginPage, RegisterPage
 @pytest.mark.smoke
 def test_log_in_through_the_form(page, user):
     login = LoginPage(page).open()
-    login.log_in(user.email, user.password)
-    page.wait_for_url("**/")
+    login.log_in(user.email, user.password).wait_for_path("/")
     expect(login.user_name).to_have_text(user.name)
     expect(page.get_by_role("link", name="Orders")).to_be_visible()
 
@@ -27,22 +27,20 @@ def test_wrong_password_shows_an_error_and_stays_on_the_page(page, user):
 def test_protected_page_sends_you_to_login_and_back(page, user):
     page.goto("/orders")
     expect(page).to_have_url(re.compile(r"/login\?next=/orders$"))
-    LoginPage(page).wait_until_ready().log_in(user.email, user.password)
-    page.wait_for_url("**/orders")
+    LoginPage(page).wait_until_ready().log_in(user.email, user.password).wait_for_path("/orders")
     expect(page.get_by_role("heading", name="Your orders")).to_be_visible()
 
 
 def test_login_does_not_redirect_to_other_sites(page, user, base_url):
     page.goto("/login?next=//evil.example/steal")
-    LoginPage(page).wait_until_ready().log_in(user.email, user.password)
-    page.wait_for_url("**/")
-    assert page.url == base_url + "/"  # the home page of this site, not evil.example
+    LoginPage(page).wait_until_ready().log_in(user.email, user.password).wait_for_path("/")
+    # Compare host and path only: the catalog may already have added its filters to the query.
+    assert urlparse(page.url).netloc == urlparse(base_url).netloc  # still this site, not evil.example
 
 
 def test_register_a_new_account(page):
     email = unique("ui") + "@example.test"
-    RegisterPage(page).open().register("Layla", email, "a-strong-password")
-    page.wait_for_url("**/")
+    RegisterPage(page).open().register("Layla", email, "a-strong-password").wait_for_path("/")
     expect(CatalogPage(page).user_name).to_have_text("Layla")
 
 

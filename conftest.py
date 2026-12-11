@@ -88,7 +88,10 @@ def pytest_unconfigure(config):
 
 def pytest_collection_modifyitems(config, items):
     for item in items:
-        parts = Path(str(item.fspath)).parts
+        try:  # look at the path inside the project only, not the folders above it
+            parts = Path(str(item.fspath)).relative_to(config.rootpath).parts
+        except ValueError:
+            parts = ()
         if "api" in parts:
             item.add_marker(pytest.mark.api)
         if "ui" in parts or "demo" in parts:

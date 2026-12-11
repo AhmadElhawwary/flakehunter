@@ -71,6 +71,7 @@ jobs:
       - name: Flaky-test history across runs
         if: always()
         run: |
+          mkdir -p reports/ui
           python -m flakehunter.report history history/${{ matrix.browser }}.jsonl \
             --html reports/ui/history.html --md reports/ui/history.md
           cat reports/ui/history.md >> "$GITHUB_STEP_SUMMARY"

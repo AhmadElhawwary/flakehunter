@@ -1,5 +1,7 @@
 """Page objects hold locators and user actions. Assertions stay in the tests,
 and locators prefer what a user sees (roles, labels, text) over CSS."""
+from urllib.parse import urlparse
+
 from playwright.sync_api import Locator, Page, expect
 
 
@@ -21,6 +23,12 @@ class BasePage:
     def wait_until_ready(self):
         # app.js sets data-ready once the page's first API calls have finished.
         expect(self.page.locator("body")).to_have_attribute("data-ready", "true")
+        return self
+
+    def wait_for_path(self, path: str):
+        """Wait until the address has this path. Compares the path only, because
+        pages may add a query string (the catalog writes its filters into it)."""
+        self.page.wait_for_url(lambda url: urlparse(url).path == path)
         return self
 
     def log_out(self):
