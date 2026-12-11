@@ -45,16 +45,28 @@ jobs:
           path: history/${{ matrix.browser }}.jsonl
           key: flake-history-${{ matrix.browser }}-${{ github.run_id }}
           restore-keys: flake-history-${{ matrix.browser }}-
-      - name: Serial run, for the timing comparison
+      - name: Timing comparison (workers and tracing)
         if: matrix.browser == 'chromium'
-        run: pytest tests/ui --start-app --browser chromium -n 0 -q --flake-report reports/serial
+        run: |
+          for n in 0 2 4; do
+            pytest tests/ui --start-app --browser chromium -n $n -q --flake-report reports/timing/n$n
+          done
+          pytest tests/ui --start-app --browser chromium -n 2 -q --tracing on --flake-report reports/timing/n2-trace
+          python - >> "$GITHUB_STEP_SUMMARY" <<'PY'
+          import json
+          rows = [("n0", "1 (serial)", "off"), ("n2", "2", "off"), ("n4", "4", "off"), ("n2-trace", "2", "on, every test")]
+          print("## UI suite timing\n\n| Workers | Tracing | Seconds |\n|---|---|---|")
+          for folder, workers, trace in rows:
+              d = json.load(open(f"reports/timing/{folder}/flake-report.json"))
+              print(f"| {workers} | {trace} | {d['duration_s']} |")
+          PY
       - name: Full UI suite in parallel, with retries and flaky-test tracking
         run: >
           mkdir -p history &&
           pytest tests/ui --start-app --browser ${{ matrix.browser }} -n auto --reruns 2
           --flake-budget 1 --flake-label ${{ matrix.browser }} --flake-report reports/ui
           --flake-history history/${{ matrix.browser }}.jsonl
-          --tracing retain-on-failure --screenshot only-on-failure --video retain-on-failure
+          --tracing retain-on-failure --screenshot only-on-failure
           --junitxml reports/ui/junit.xml
       - name: Flaky-test history across runs
         if: always()
