@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block page %}product{% endblock %}
+{% block content %}
+<article class="card product-detail" id="product" data-product-id="{{ product_id }}" aria-busy="true">
+  <h1 id="product-name">Loading…</h1>
+  <p class="muted" id="product-category"></p>
+  <p id="product-description"></p>
+  <p class="price" data-testid="product-price"></p>
+  <p data-testid="stock"></p>
+  <div class="row">
+    <label>Quantity <input type="number" id="qty" min="1" max="99" value="1"></label>
+    <button type="button" id="add-to-cart">Add to cart</button>
+  </div>
+  <p class="error" role="alert" id="product-error" hidden></p>
+</article>
+<section class="recs" aria-labelledby="recs-title">
+  <h2 id="recs-title">You may also like</h2>
+  <p class="muted" id="recs-loading">Loading recommendations…</p>
+  <ul class="grid small" id="recs" data-testid="recommendations"></ul>
+</section>
+{% endblock %}

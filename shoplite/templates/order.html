@@ -1,0 +1,15 @@
+{% extends "base.html" %}
+{% block page %}order{% endblock %}
+{% block content %}
+<section class="card" id="order" data-order-id="{{ order_id }}">
+  <h1 id="order-title">Order</h1>
+  <p class="success" id="order-confirmation" hidden>Thank you! Your order is confirmed.</p>
+  <ul id="order-items" data-testid="order-items"></ul>
+  <dl>
+    <dt>Subtotal</dt><dd data-testid="order-subtotal"></dd>
+    <dt>Discount</dt><dd data-testid="order-discount"></dd>
+    <dt>Total</dt><dd data-testid="order-total"></dd>
+  </dl>
+  <p class="error" role="alert" id="order-error" hidden></p>
+</section>
+{% endblock %}

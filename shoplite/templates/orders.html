@@ -1,0 +1,7 @@
+{% extends "base.html" %}
+{% block page %}orders{% endblock %}
+{% block content %}
+<h1>Your orders</h1>
+<p class="empty" id="orders-empty" hidden>You have no orders yet.</p>
+<ul class="orders" id="orders" data-testid="order-list"></ul>
+{% endblock %}

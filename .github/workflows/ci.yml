@@ -1,0 +1,103 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 3 * * *"   # a nightly run adds to the flaky-test history even on quiet days
+  workflow_dispatch:
+
+jobs:
+  api:
+    name: API and plugin tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install -r requirements-dev.txt
+      - name: API tests and FlakeHunter's own tests
+        # The API layer has no reason to be flaky, so the flaky budget is 0.
+        run: >
+          pytest tests/api tests/plugin --start-app -n auto --reruns 2
+          --flake-budget 0 --flake-label api --flake-report reports/api
+          --junitxml reports/api/junit.xml
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: api-reports, path: reports/ }
+
+  ui:
+    name: UI tests (${{ matrix.browser }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, firefox]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps ${{ matrix.browser }}
+      - name: Load the flaky-test history from earlier runs
+        uses: actions/cache/restore@v4
+        with:
+          path: history/${{ matrix.browser }}.jsonl
+          key: flake-history-${{ matrix.browser }}-${{ github.run_id }}
+          restore-keys: flake-history-${{ matrix.browser }}-
+      - name: Serial run, for the timing comparison
+        if: matrix.browser == 'chromium'
+        run: pytest tests/ui --start-app --browser chromium -n 0 -q --flake-report reports/serial
+      - name: Full UI suite in parallel, with retries and flaky-test tracking
+        run: >
+          mkdir -p history &&
+          pytest tests/ui --start-app --browser ${{ matrix.browser }} -n auto --reruns 2
+          --flake-budget 1 --flake-label ${{ matrix.browser }} --flake-report reports/ui
+          --flake-history history/${{ matrix.browser }}.jsonl
+          --tracing retain-on-failure --screenshot only-on-failure --video retain-on-failure
+          --junitxml reports/ui/junit.xml
+      - name: Flaky-test history across runs
+        if: always()
+        run: |
+          python -m flakehunter.report history history/${{ matrix.browser }}.jsonl \
+            --html reports/ui/history.html --md reports/ui/history.md
+          cat reports/ui/history.md >> "$GITHUB_STEP_SUMMARY"
+      - name: Save the flaky-test history
+        if: always()
+        uses: actions/cache/save@v4
+        with:
+          path: history/${{ matrix.browser }}.jsonl
+          key: flake-history-${{ matrix.browser }}-${{ github.run_id }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ui-${{ matrix.browser }}-reports
+          path: |
+            reports/
+            test-results/
+
+  flake-demo:
+    name: Flaky-test demo
+    runs-on: ubuntu-latest
+    env:
+      CHAOS_MAX_DELAY_MS: "600"   # the recommendations API answers after 0 to 600 ms
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13", cache: pip }
+      - run: pip install -r requirements-dev.txt
+      - run: python -m playwright install --with-deps chromium
+      - name: Run both demo tests 20 times each
+        # The naive test is meant to fail sometimes, so this step's exit code is
+        # ignored. The next step decides whether the demo passed.
+        run: >
+          pytest tests/demo -m flaky_demo --start-app --count 20 --reruns 2 -n auto
+          --flake-report reports/demo --flake-label "flaky-test demo" || true
+      - name: FlakeHunter must catch the naive test and clear the fixed one
+        run: >
+          python -m flakehunter.report check reports/demo/flake-report.json
+          --expect-flaky test_recommendations_naive_sleep
+          --expect-stable test_recommendations_auto_wait
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: flake-demo-report, path: reports/ }

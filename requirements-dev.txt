@@ -1,0 +1,9 @@
+-r requirements.txt
+# The test framework
+pytest==9.1.1
+pytest-playwright==0.10.0
+playwright==1.66.0
+pytest-xdist==3.9.0
+pytest-rerunfailures==16.7
+pytest-repeat==0.9.4
+requests==2.34.2

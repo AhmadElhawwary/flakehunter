@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block page %}register{% endblock %}
+{% block content %}
+<h1>Create account</h1>
+<form id="register-form" class="card narrow" novalidate>
+  <label>Name <input type="text" name="name" id="name" autocomplete="name" required></label>
+  <label>Email <input type="email" name="email" id="email" autocomplete="email" required></label>
+  <label>Password <input type="password" name="password" id="password" autocomplete="new-password" required minlength="8"></label>
+  <p class="error" role="alert" id="register-error" hidden></p>
+  <button type="submit">Create account</button>
+</form>
+{% endblock %}

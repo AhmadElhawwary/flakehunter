@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block page %}cart{% endblock %}
+{% block content %}
+<h1>Your cart</h1>
+<p class="empty" id="cart-empty" hidden>Your cart is empty. <a href="/">Keep shopping</a></p>
+<table class="cart" id="cart-table" hidden>
+  <thead><tr><th>Item</th><th>Price</th><th>Quantity</th><th>Total</th><th><span class="sr-only">Remove</span></th></tr></thead>
+  <tbody id="cart-items"></tbody>
+</table>
+<section class="card summary" id="summary" hidden>
+  <form id="promo-form" class="row">
+    <label>Promo code <input type="text" id="promo" autocomplete="off"></label>
+    <button type="submit">Apply code</button>
+  </form>
+  <p class="error" role="alert" id="promo-error" hidden></p>
+  <dl>
+    <dt>Subtotal</dt><dd data-testid="subtotal"></dd>
+    <dt>Discount</dt><dd data-testid="discount">$0.00</dd>
+    <dt>Total</dt><dd data-testid="total"></dd>
+  </dl>
+  <p class="error" role="alert" id="checkout-error" hidden></p>
+  <button type="button" id="checkout">Place order</button>
+</section>
+{% endblock %}

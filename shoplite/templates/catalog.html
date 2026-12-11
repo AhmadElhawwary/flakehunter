@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block page %}catalog{% endblock %}
+{% block content %}
+<h1>Shop</h1>
+<form class="filters" id="filters" role="search">
+  <label>Search <input type="search" name="q" id="search" placeholder="Search products"></label>
+  <label>Category
+    <select name="category" id="category"><option value="">All categories</option></select>
+  </label>
+  <label>Sort by
+    <select name="sort" id="sort">
+      <option value="name">Name</option>
+      <option value="price_asc">Price: low to high</option>
+      <option value="price_desc">Price: high to low</option>
+    </select>
+  </label>
+  <button type="submit">Apply</button>
+</form>
+<p class="muted" data-testid="result-count" aria-live="polite"></p>
+<ul class="grid" id="products" data-testid="product-list"></ul>
+<p class="empty" id="no-results" hidden>No products match your search.</p>
+{% endblock %}

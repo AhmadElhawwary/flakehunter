@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ title }} · ShopLite</title>
+  <link rel="stylesheet" href="/static/app.css">
+</head>
+<body data-page="{% block page %}{% endblock %}" data-logged-in="{{ 'true' if user else 'false' }}">
+  <header class="topbar">
+    <a class="brand" href="/">ShopLite</a>
+    <nav aria-label="Main">
+      <a href="/">Shop</a>
+      <a href="/cart">Cart <span class="badge" data-testid="cart-count" aria-label="Items in cart">0</span></a>
+      {% if user %}
+        <a href="/orders">Orders</a>
+        <span class="who" data-testid="user-name">{{ user["name"] }}</span>
+        <button type="button" class="link" id="logout">Log out</button>
+      {% else %}
+        <a href="/login">Log in</a>
+      {% endif %}
+    </nav>
+  </header>
+  <div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+  <script src="/static/app.js"></script>
+</body>
+</html>
